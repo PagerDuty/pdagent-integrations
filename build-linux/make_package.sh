@@ -67,8 +67,18 @@ echo = /usr/share/pdagent-integrations/bin
 mkdir -p data/usr/share/pdagent-integrations/bin
 cp ../bin/* data/usr/share/pdagent-integrations/bin
 
+echo = /usr/share/pdagent-integrations/pdintegrations
+cp -R ../pdintegrations data/usr/share/pdagent-integrations/pdintegrations
+find data -name __pycache__ -prune -exec rm -rf {} +
+
+echo = /var/spool/pdagent-integrations
+mkdir -p data/var/spool/pdagent-integrations
+# Nagios/Sensu/Zabbix run as their own users; let any of them spool events.
+chmod 1777 data/var/spool/pdagent-integrations
+
 echo = FPM!
-_FPM_DEPENDS="--depends pdagent"
+# No pdagent dependency: events go straight to the Events API v2.
+_FPM_DEPENDS="--depends python3"
 
 _SIGN_OPTS=""
 if [ "$pkg_type" = "rpm" ]; then
@@ -79,7 +89,7 @@ cd target
 
 _DESC="The PagerDuty Agent Integrations package
 The PagerDuty Agent Integrations package contains integrations for various
-monitoring tools with the PagerDuty Agent."
+monitoring tools (Nagios, Sensu, Zabbix) that send events to PagerDuty."
 if [ "$pkg_type" = "deb" ]; then
     _PKG_MAINTAINER="Package Maintainer"
 else
@@ -109,6 +119,6 @@ $FPM -s dir \
     --${pkg_type}-user root \
     --${pkg_type}-group root \
     -C ../data \
-    usr
+    usr var
 
 exit 0

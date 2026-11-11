@@ -56,7 +56,7 @@ target/tmp/GPG-KEY-RPM-pagerduty:
 
 .PHONY: test
 test:
-	find unit_tests -name "test_*.py" | xargs python run-tests.py
+	python3 -m unittest discover -s unit_tests -t .
 
 .PHONY: test-integration
 test-integration: test-integration-ubuntu test-integration-centos
@@ -73,4 +73,4 @@ test-integration-centos: centos
 clean:
 	rm -rf dist
 	rm -rf target
-	rm unit_tests/test_filelock_lock.txt
+

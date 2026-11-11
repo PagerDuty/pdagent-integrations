@@ -1,20 +1,18 @@
-version: 2
+version: 2.1
 jobs:
-  test-py2:
+  unit-tests:
+    parameters:
+      python_version:
+        type: string
     docker:
-      - image: circleci/python:2.7.17
+      - image: cimg/python:<< parameters.python_version >>
     steps:
       - checkout
-      - run: echo "Currently a no-op."
-  test-py3:
-    docker:
-      - image: circleci/python:3.7.6
-    steps:
-      - checkout
-      - run: echo "Currently a no-op."
+      - run: python3 -m unittest discover -s unit_tests -t . -v
 workflows:
-  version: 2
   build_and_test:
     jobs:
-      - test-py2
-      - test-py3
+      - unit-tests:
+          matrix:
+            parameters:
+              python_version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
